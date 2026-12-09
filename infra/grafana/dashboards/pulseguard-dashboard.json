@@ -1,0 +1,61 @@
+{
+  "title": "PulseGuard AI — Real-Time Risk & Latency",
+  "uid": "pulseguard-ai-main",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "p95 ML+SHAP Inference Latency (ms)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(pulseguard_ml_shap_latency_seconds_bucket[1m])) by (le)) * 1000",
+          "legendFormat": "p95 ML+SHAP (ms)"
+        },
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(pulseguard_ml_shap_latency_seconds_bucket[1m])) by (le)) * 1000",
+          "legendFormat": "p50 ML+SHAP (ms)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Requests Scored by Decision",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum by (decision) (rate(pulseguard_requests_total[1m]))",
+          "legendFormat": "{{decision}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Gatekeeper LLM Bypass Count (Cost Savings)",
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "expr": "pulseguard_copilot_skipped_total",
+          "legendFormat": "Bypassed Events"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "gauge",
+      "title": "Latest Risk Score",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        {
+          "expr": "pulseguard_last_risk_score",
+          "legendFormat": "Risk Score"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/data/
+ml_pipeline/data/*.csv
+frontend/node_modules/
+frontend/.next/
+.env
+.DS_Store

@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  /* UI/UX Pro Max stepped dark-mode canvas (#090D16) to eliminate optical halation */
+  background-color: #090d16;
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(6, 182, 212, 0.11), transparent),
+    linear-gradient(to right, rgba(30, 41, 59, 0.2) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 41, 59, 0.2) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+  color: #f8fafc;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+@layer utilities {
+  /* Surface Level 1 (#0F172A / #111827) */
+  .soc-card {
+    @apply rounded-2xl border border-slate-800 bg-[#0F172A]/85 backdrop-blur-md shadow-[0_8px_28px_rgba(0,0,0,0.35)];
+  }
+  /* Surface Level 2 (#1E293B / #0B1120) */
+  .soc-card-inner {
+    @apply rounded-xl border border-slate-800/90 bg-[#0B1120]/90;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #090d16;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}

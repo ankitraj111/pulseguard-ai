@@ -107,8 +107,9 @@ export function EventSimulator({
       badge: "FAST PATH",
       icon: CheckCircle2,
       onClick: fireNormal,
-      cls: "border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 hover:border-emerald-400/50 text-emerald-300",
-      badgeCls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+      cls: "border-emerald-200 bg-emerald-50/75 hover:bg-emerald-100/75 hover:border-emerald-300 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 dark:hover:border-emerald-400/50 dark:text-emerald-300",
+      badgeCls:
+        "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30",
     },
     {
       label: "VIP Traveler (R-101)",
@@ -116,8 +117,9 @@ export function EventSimulator({
       badge: "RETENTION",
       icon: ShieldCheck,
       onClick: fireVipTraveler,
-      cls: "border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 hover:border-cyan-400/50 text-cyan-300",
-      badgeCls: "bg-cyan-500/15 text-cyan-300 border-cyan-500/30",
+      cls: "border-sky-200 bg-sky-50/75 hover:bg-sky-100/75 hover:border-sky-300 text-sky-900 dark:border-cyan-500/30 dark:bg-cyan-500/10 dark:hover:bg-cyan-500/20 dark:hover:border-cyan-400/50 dark:text-cyan-300",
+      badgeCls:
+        "bg-sky-100 text-sky-800 border-sky-200 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-500/30",
     },
     {
       label: "Suspicious Velocity Spike",
@@ -125,8 +127,9 @@ export function EventSimulator({
       badge: "VELOCITY",
       icon: AlertTriangle,
       onClick: fireVelocitySpike,
-      cls: "border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 hover:border-amber-400/50 text-amber-300",
-      badgeCls: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+      cls: "border-amber-200 bg-amber-50/75 hover:bg-amber-100/75 hover:border-amber-300 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:hover:bg-amber-500/20 dark:hover:border-amber-400/50 dark:text-amber-300",
+      badgeCls:
+        "bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30",
     },
     {
       label: "High-Risk Anomaly",
@@ -134,8 +137,9 @@ export function EventSimulator({
       badge: "CRITICAL",
       icon: Flame,
       onClick: fireHighRiskAnomaly,
-      cls: "border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 hover:border-rose-400/60 text-rose-300",
-      badgeCls: "bg-rose-500/15 text-rose-300 border-rose-500/30",
+      cls: "border-rose-200 bg-rose-50/75 hover:bg-rose-100/75 hover:border-rose-300 text-rose-900 dark:border-rose-500/35 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 dark:hover:border-rose-400/60 dark:text-rose-300",
+      badgeCls:
+        "bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30",
     },
   ];
 
@@ -143,20 +147,20 @@ export function EventSimulator({
     <div className="soc-card p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-slate-100">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             Live Threat &amp; Transaction Simulator
           </h2>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Fire real-time events to{" "}
-            <code className="font-mono text-cyan-400">POST /api/v1/score</code> or run a 5x
-            rolling velocity burst
+            <code className="font-mono text-sky-700 dark:text-cyan-400">POST /api/v1/score</code>{" "}
+            or run a 5x rolling velocity burst
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={onBurstVelocity}
             disabled={isSubmitting}
-            className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 transition disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-700 dark:border-cyan-500/35 dark:bg-cyan-500/10 dark:hover:bg-cyan-500/20 dark:text-cyan-300 transition disabled:opacity-50"
           >
             {isSubmitting && activeScenario?.includes("Burst") ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -169,8 +173,8 @@ export function EventSimulator({
             onClick={() => setShowCustom((v) => !v)}
             className={`inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border transition ${
               showCustom
-                ? "border-cyan-500/40 bg-cyan-500/15 text-cyan-200"
-                : "border-slate-700 bg-slate-800/80 hover:bg-slate-800 text-slate-200"
+                ? "border-sky-300 bg-sky-50 text-sky-800 dark:border-cyan-500/40 dark:bg-cyan-500/15 dark:text-cyan-200"
+                : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800/80 dark:hover:bg-slate-800 dark:text-slate-200"
             }`}
           >
             <Sliders className="w-3.5 h-3.5" />
@@ -180,7 +184,7 @@ export function EventSimulator({
             onClick={() => onResetStream("usr_velocity_hot_01")}
             disabled={isSubmitting}
             title="Reset rolling velocity window"
-            className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-950/60 hover:bg-slate-800 text-slate-300 transition disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-950/60 dark:hover:bg-slate-800 dark:text-slate-300 transition disabled:opacity-50"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Reset
@@ -209,7 +213,9 @@ export function EventSimulator({
                   <Icon className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">{p.label}</span>
                 </div>
-                <div className="text-[11px] font-mono text-slate-400 mt-0.5 truncate">{p.sub}</div>
+                <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400 mt-0.5 truncate">
+                  {p.sub}
+                </div>
               </div>
             </button>
           );
@@ -217,11 +223,11 @@ export function EventSimulator({
       </div>
 
       {showCustom && (
-        <div className="pt-4 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+        <div className="pt-4 border-t border-slate-200 dark:border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
           <label className="space-y-1.5">
             <div className="flex justify-between">
-              <span className="text-slate-400">Amount</span>
-              <span className="font-mono text-slate-200">${custom.amount}</span>
+              <span className="text-slate-600 dark:text-slate-400">Amount</span>
+              <span className="font-mono text-slate-900 dark:text-slate-200">${custom.amount}</span>
             </div>
             <input
               type="range"
@@ -230,13 +236,15 @@ export function EventSimulator({
               step={25}
               value={custom.amount}
               onChange={(e) => setCustom({ ...custom, amount: Number(e.target.value) })}
-              className="w-full accent-cyan-400"
+              className="w-full accent-sky-600 dark:accent-cyan-400"
             />
           </label>
           <label className="space-y-1.5">
             <div className="flex justify-between">
-              <span className="text-slate-400">5-min Velocity</span>
-              <span className="font-mono text-slate-200">{custom.velocity} txns</span>
+              <span className="text-slate-600 dark:text-slate-400">5-min Velocity</span>
+              <span className="font-mono text-slate-900 dark:text-slate-200">
+                {custom.velocity} txns
+              </span>
             </div>
             <input
               type="range"
@@ -244,13 +252,15 @@ export function EventSimulator({
               max={20}
               value={custom.velocity}
               onChange={(e) => setCustom({ ...custom, velocity: Number(e.target.value) })}
-              className="w-full accent-cyan-400"
+              className="w-full accent-sky-600 dark:accent-cyan-400"
             />
           </label>
           <label className="space-y-1.5">
             <div className="flex justify-between">
-              <span className="text-slate-400">Failed Attempts</span>
-              <span className="font-mono text-slate-200">{custom.failed_attempts}</span>
+              <span className="text-slate-600 dark:text-slate-400">Failed Attempts</span>
+              <span className="font-mono text-slate-900 dark:text-slate-200">
+                {custom.failed_attempts}
+              </span>
             </div>
             <input
               type="range"
@@ -258,13 +268,15 @@ export function EventSimulator({
               max={10}
               value={custom.failed_attempts}
               onChange={(e) => setCustom({ ...custom, failed_attempts: Number(e.target.value) })}
-              className="w-full accent-cyan-400"
+              className="w-full accent-sky-600 dark:accent-cyan-400"
             />
           </label>
           <label className="space-y-1.5">
             <div className="flex justify-between">
-              <span className="text-slate-400">IP Risk Score</span>
-              <span className="font-mono text-slate-200">{custom.ip_risk_score.toFixed(2)}</span>
+              <span className="text-slate-600 dark:text-slate-400">IP Risk Score</span>
+              <span className="font-mono text-slate-900 dark:text-slate-200">
+                {custom.ip_risk_score.toFixed(2)}
+              </span>
             </div>
             <input
               type="range"
@@ -273,13 +285,15 @@ export function EventSimulator({
               step={0.05}
               value={custom.ip_risk_score}
               onChange={(e) => setCustom({ ...custom, ip_risk_score: Number(e.target.value) })}
-              className="w-full accent-cyan-400"
+              className="w-full accent-sky-600 dark:accent-cyan-400"
             />
           </label>
           <label className="space-y-1.5">
             <div className="flex justify-between">
-              <span className="text-slate-400">Geo Jump (km)</span>
-              <span className="font-mono text-slate-200">{custom.geo_distance_km} km</span>
+              <span className="text-slate-600 dark:text-slate-400">Geo Jump (km)</span>
+              <span className="font-mono text-slate-900 dark:text-slate-200">
+                {custom.geo_distance_km} km
+              </span>
             </div>
             <input
               type="range"
@@ -288,13 +302,15 @@ export function EventSimulator({
               step={50}
               value={custom.geo_distance_km}
               onChange={(e) => setCustom({ ...custom, geo_distance_km: Number(e.target.value) })}
-              className="w-full accent-cyan-400"
+              className="w-full accent-sky-600 dark:accent-cyan-400"
             />
           </label>
           <label className="space-y-1.5">
             <div className="flex justify-between">
-              <span className="text-slate-400">Account Tenure</span>
-              <span className="font-mono text-slate-200">{custom.account_age_days} days</span>
+              <span className="text-slate-600 dark:text-slate-400">Account Tenure</span>
+              <span className="font-mono text-slate-900 dark:text-slate-200">
+                {custom.account_age_days} days
+              </span>
             </div>
             <input
               type="range"
@@ -303,7 +319,7 @@ export function EventSimulator({
               step={15}
               value={custom.account_age_days}
               onChange={(e) => setCustom({ ...custom, account_age_days: Number(e.target.value) })}
-              className="w-full accent-cyan-400"
+              className="w-full accent-sky-600 dark:accent-cyan-400"
             />
           </label>
           <div className="flex items-center gap-2.5 pt-2">
@@ -314,8 +330,8 @@ export function EventSimulator({
               }
               className={`px-3 py-1.5 rounded-lg border font-mono text-[11px] transition ${
                 custom.device_change === 1
-                  ? "border-rose-500/40 bg-rose-500/15 text-rose-300"
-                  : "border-slate-700 bg-slate-950 text-slate-400"
+                  ? "border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-300"
+                  : "border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400"
               }`}
             >
               device_change={custom.device_change}
@@ -327,8 +343,8 @@ export function EventSimulator({
               }
               className={`px-3 py-1.5 rounded-lg border font-mono text-[11px] transition ${
                 custom.session_drop === 1
-                  ? "border-amber-500/40 bg-amber-500/15 text-amber-300"
-                  : "border-slate-700 bg-slate-950 text-slate-400"
+                  ? "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300"
+                  : "border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400"
               }`}
             >
               session_drop={custom.session_drop}
@@ -338,7 +354,7 @@ export function EventSimulator({
             <button
               onClick={() => onFireEvent(custom)}
               disabled={isSubmitting}
-              className="w-full sm:w-auto px-4 py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-semibold transition disabled:opacity-50"
+              className="w-full sm:w-auto px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white dark:bg-cyan-400 dark:hover:bg-cyan-300 dark:text-slate-950 font-semibold transition disabled:opacity-50"
             >
               Dispatch Custom Event
             </button>

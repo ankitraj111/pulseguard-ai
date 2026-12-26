@@ -16,16 +16,17 @@ import { DecisionType, ScoreResponse, TelemetrySummary } from "@/lib/types";
 interface TelemetryPanelProps {
   telemetry: TelemetrySummary | null;
   history: ScoreResponse[];
+  isDark: boolean;
 }
 
 const DECISION_COLORS: Record<DecisionType, { bar: string; text: string }> = {
-  ALLOW: { bar: "bg-emerald-500", text: "text-emerald-300" },
-  MONITOR: { bar: "bg-amber-400", text: "text-amber-300" },
-  STEP_UP_MFA: { bar: "bg-orange-500", text: "text-orange-300" },
-  FREEZE_AND_ESCALATE: { bar: "bg-rose-500", text: "text-rose-300" },
+  ALLOW: { bar: "bg-emerald-500", text: "text-emerald-700 dark:text-emerald-300" },
+  MONITOR: { bar: "bg-amber-400", text: "text-amber-700 dark:text-amber-300" },
+  STEP_UP_MFA: { bar: "bg-orange-500", text: "text-orange-700 dark:text-orange-300" },
+  FREEZE_AND_ESCALATE: { bar: "bg-rose-500", text: "text-rose-700 dark:text-rose-300" },
 };
 
-export function TelemetryPanel({ telemetry, history }: TelemetryPanelProps) {
+export function TelemetryPanel({ telemetry, history, isDark }: TelemetryPanelProps) {
   const chartData = [...history]
     .slice(0, 20)
     .reverse()
@@ -63,24 +64,24 @@ export function TelemetryPanel({ telemetry, history }: TelemetryPanelProps) {
         ? `p50: ${telemetry.p50_ml_latency_ms.toFixed(2)} ms · SLA < 15ms`
         : "Target < 15.0 ms",
       icon: Cpu,
-      accent: "text-cyan-400",
-      border: "border-cyan-500/20",
+      accent: "text-sky-600 dark:text-cyan-400",
+      border: "border-sky-200/80 dark:border-cyan-500/20",
     },
     {
       label: "Total Events Scored",
       value: telemetry ? telemetry.total_requests.toLocaleString() : "0",
       sub: telemetry ? `Mean Risk: ${telemetry.avg_risk_score.toFixed(1)}/100` : "Awaiting traffic",
       icon: Activity,
-      accent: "text-indigo-400",
-      border: "border-indigo-500/20",
+      accent: "text-indigo-600 dark:text-indigo-400",
+      border: "border-indigo-200/80 dark:border-indigo-500/20",
     },
     {
       label: "High-Risk Catch Rate",
       value: telemetry ? `${telemetry.high_risk_catch_rate.toFixed(1)}%` : "0.0%",
       sub: telemetry ? `${telemetry.high_risk_count} flagged (>=75)` : "Threshold >= 75",
       icon: ShieldAlert,
-      accent: "text-rose-400",
-      border: "border-rose-500/20",
+      accent: "text-rose-600 dark:text-rose-400",
+      border: "border-rose-200/80 dark:border-rose-500/20",
     },
     {
       label: "Gatekeeper Savings",
@@ -89,10 +90,15 @@ export function TelemetryPanel({ telemetry, history }: TelemetryPanelProps) {
         ? `~${estimatedTokensSaved.toLocaleString()} LLM tokens saved`
         : "Cost-aware routing",
       icon: TrendingDown,
-      accent: "text-emerald-400",
-      border: "border-emerald-500/20",
+      accent: "text-emerald-600 dark:text-emerald-400",
+      border: "border-emerald-200/80 dark:border-emerald-500/20",
     },
   ];
+
+  const gridStroke = isDark ? "#1E293B" : "#E2E8F0";
+  const axisColor = isDark ? "#334155" : "#CBD5E1";
+  const tickFill = isDark ? "#94A3B8" : "#64748B";
+  const latColor = isDark ? "#06B6D4" : "#0284C7";
 
   return (
     <div className="space-y-4">
@@ -101,24 +107,25 @@ export function TelemetryPanel({ telemetry, history }: TelemetryPanelProps) {
           const Icon = s.icon;
           return (
             <div key={s.label} className={`soc-card ${s.border} p-4 flex flex-col justify-between`}>
-              <div className="flex items-center justify-between text-xs text-slate-400">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>{s.label}</span>
                 <Icon className={`w-4 h-4 ${s.accent}`} />
               </div>
-              <div className="text-2xl font-bold text-slate-50 mt-2 font-mono tabular-nums">
+              <div className="text-2xl font-bold text-slate-900 dark:text-slate-50 mt-2 font-mono tabular-nums">
                 {s.value}
               </div>
-              <div className="text-[11px] font-mono text-slate-400 mt-1">{s.sub}</div>
+              <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-1">
+                {s.sub}
+              </div>
             </div>
           );
         })}
       </div>
 
-      {/* Decision Mix Bar */}
       {history.length > 0 && (
         <div className="soc-card p-4 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-semibold uppercase tracking-wider text-slate-300 text-[11px]">
+            <span className="font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 text-[11px]">
               Recent Decision Distribution (n={history.length})
             </span>
             <div className="flex flex-wrap items-center gap-3 font-mono text-[11px]">
@@ -129,7 +136,7 @@ export function TelemetryPanel({ telemetry, history }: TelemetryPanelProps) {
               ))}
             </div>
           </div>
-          <div className="h-2.5 w-full rounded-full bg-slate-800 overflow-hidden flex">
+          <div className="h-2.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden flex">
             {decisionMix.map((d) =>
               d.count > 0 ? (
                 <div
@@ -147,12 +154,12 @@ export function TelemetryPanel({ telemetry, history }: TelemetryPanelProps) {
       <div className="soc-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
-            <Database className="w-4 h-4 text-cyan-400" />
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-200">
+            <Database className="w-4 h-4 text-sky-600 dark:text-cyan-400" />
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200">
               Live Telemetry Stream — ML+SHAP Latency (ms) vs Risk Score
             </h3>
           </div>
-          <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-md bg-slate-950 border border-slate-800 text-slate-300">
+          <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700 dark:bg-slate-950 dark:border-slate-800 dark:text-slate-300">
             Feature Store: {telemetry?.feature_store_backend || "connecting..."}
           </span>
         </div>
@@ -167,38 +174,39 @@ export function TelemetryPanel({ telemetry, history }: TelemetryPanelProps) {
               <AreaChart data={chartData} margin={{ top: 8, right: 14, left: -12, bottom: 0 }}>
                 <defs>
                   <linearGradient id="riskGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#F43F5E" stopOpacity={0.35} />
+                    <stop offset="5%" stopColor="#F43F5E" stopOpacity={0.3} />
                     <stop offset="95%" stopColor="#F43F5E" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="latGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#06B6D4" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#06B6D4" stopOpacity={0} />
+                    <stop offset="5%" stopColor={latColor} stopOpacity={0.3} />
+                    <stop offset="95%" stopColor={latColor} stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
-                <XAxis dataKey="idx" tick={{ fill: "#94A3B8", fontSize: 11 }} stroke="#334155" />
+                <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                <XAxis dataKey="idx" tick={{ fill: tickFill, fontSize: 11 }} stroke={axisColor} />
                 <YAxis
                   yAxisId="left"
                   domain={[0, 100]}
-                  tick={{ fill: "#94A3B8", fontSize: 11 }}
-                  stroke="#334155"
+                  tick={{ fill: tickFill, fontSize: 11 }}
+                  stroke={axisColor}
                 />
                 <YAxis
                   yAxisId="right"
                   orientation="right"
-                  tick={{ fill: "#06B6D4", fontSize: 11 }}
-                  stroke="#334155"
+                  tick={{ fill: latColor, fontSize: 11 }}
+                  stroke={axisColor}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#0F172A",
-                    borderColor: "#334155",
+                    backgroundColor: isDark ? "#0F172A" : "#FFFFFF",
+                    borderColor: isDark ? "#334155" : "#E2E8F0",
                     borderRadius: "10px",
                     fontSize: "12px",
-                    color: "#F8FAFC",
+                    color: isDark ? "#F8FAFC" : "#0F172A",
+                    boxShadow: "0 10px 25px rgba(15, 23, 42, 0.15)",
                   }}
-                  itemStyle={{ color: "#F8FAFC" }}
-                  labelStyle={{ color: "#94A3B8", fontWeight: 600 }}
+                  itemStyle={{ color: isDark ? "#F8FAFC" : "#0F172A" }}
+                  labelStyle={{ color: isDark ? "#94A3B8" : "#64748B", fontWeight: 600 }}
                 />
                 <Area
                   yAxisId="left"
@@ -215,7 +223,7 @@ export function TelemetryPanel({ telemetry, history }: TelemetryPanelProps) {
                   type="monotone"
                   dataKey="mlMs"
                   name="ML+SHAP (ms)"
-                  stroke="#06B6D4"
+                  stroke={latColor}
                   fill="url(#latGrad)"
                   strokeWidth={2}
                   isAnimationActive={false}

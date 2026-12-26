@@ -5,13 +5,11 @@ import {
   Activity,
   BookOpen,
   Clock,
-  Cpu,
   Layers,
   Moon,
   Radio,
   Search,
   Shield,
-  Sparkles,
   Sun,
 } from "lucide-react";
 import { ArchitectureView } from "@/components/ArchitectureView";
@@ -22,7 +20,7 @@ import { PipelineTraceStrip } from "@/components/PipelineTraceStrip";
 import { PolicyViewer } from "@/components/PolicyViewer";
 import { RiskGauge } from "@/components/RiskGauge";
 import { ShapDriversChart } from "@/components/ShapDriversChart";
-import { TelemetryPanel } from "@/components/TelemetryPanel";
+import { TelemetryKpiStrip, TelemetryPanel } from "@/components/TelemetryPanel";
 import {
   fetchHealth,
   fetchPolicies,
@@ -32,6 +30,7 @@ import {
   scoreEvent,
 } from "@/lib/api";
 import {
+  DecisionType,
   HealthResponse,
   IncomingEventPayload,
   PolicyChunk,
@@ -41,6 +40,24 @@ import {
 
 type ActiveTab = "command" | "policies" | "architecture";
 type AuditFilter = "all" | "high" | "low";
+
+const DECISION_BADGE: Record<DecisionType, string> = {
+  ALLOW:
+    "bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/25",
+  MONITOR:
+    "bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/25",
+  STEP_UP_MFA:
+    "bg-orange-50 text-orange-700 border-orange-200/80 dark:bg-orange-500/10 dark:text-orange-400 dark:border-orange-500/25",
+  FREEZE_AND_ESCALATE:
+    "bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/25",
+};
+
+const DECISION_TEXT: Record<DecisionType, string> = {
+  ALLOW: "Approved",
+  MONITOR: "Monitor",
+  STEP_UP_MFA: "Step-Up MFA",
+  FREEZE_AND_ESCALATE: "Freeze & Escalate",
+};
 
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("command");
@@ -57,7 +74,6 @@ export default function DashboardPage() {
   const [auditSearch, setAuditSearch] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Sync theme with <html class="dark"> and localStorage (defaults to crisp Light Mode)
   useEffect(() => {
     const saved = window.localStorage.getItem("pulseguard-theme");
     const dark = saved === "dark";
@@ -88,7 +104,7 @@ export default function DashboardPage() {
     } catch (err) {
       setErrorMsg(
         err instanceof Error
-          ? `Backend unreachable (${err.message}). Start FastAPI on port 8000.`
+          ? `Backend unreachable (${err.message}).`
           : "Backend unreachable"
       );
     }
@@ -220,37 +236,27 @@ export default function DashboardPage() {
   }, [decisions, auditFilter, auditSearch]);
 
   const navItems = [
-    { id: "command" as const, label: "Command Center", icon: Activity },
+    { id: "command" as const, label: "Overview", icon: Activity },
     { id: "policies" as const, label: `Policies (${policies.length})`, icon: BookOpen },
     { id: "architecture" as const, label: "Architecture", icon: Layers },
   ];
 
   return (
     <div className="min-h-screen flex transition-colors duration-200">
-      {/* Desktop SOC Left Navigation Rail */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-slate-200 bg-white/90 dark:border-slate-800/80 dark:bg-[#060911]/95 backdrop-blur-xl z-30">
-        <div className="p-5 border-b border-slate-200/80 dark:border-slate-800/80 flex items-center gap-3">
-          <div className="h-9 w-9 rounded-xl bg-sky-50 border border-sky-200 dark:bg-cyan-500/15 dark:border-cyan-500/35 flex items-center justify-center shadow-sm">
-            <Shield className="w-4 h-4 text-sky-600 dark:text-cyan-400" />
+      {/* Clean Enterprise Sidebar */}
+      <aside className="hidden lg:flex lg:w-60 lg:flex-col lg:fixed lg:inset-y-0 border-r border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 z-30 pb-14">
+        <div className="h-14 px-5 border-b border-slate-200/80 dark:border-zinc-800 flex items-center gap-2.5">
+          <div className="h-7 w-7 rounded-lg bg-slate-900 dark:bg-zinc-100 flex items-center justify-center">
+            <Shield className="w-3.5 h-3.5 text-white dark:text-zinc-950" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold tracking-tight text-slate-900 dark:text-slate-50">
-                PulseGuard AI
-              </span>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-500/30">
-                SOC
-              </span>
-            </div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              Decision Intelligence
-            </div>
-          </div>
+          <span className="text-sm font-semibold tracking-tight text-slate-900 dark:text-zinc-50">
+            PulseGuard AI
+          </span>
         </div>
 
         <div className="p-3 space-y-1 flex-1">
-          <div className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-            Workspace
+          <div className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+            Platform
           </div>
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -259,10 +265,10 @@ export default function DashboardPage() {
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium transition ${
+                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition ${
                   active
-                    ? "bg-sky-50 text-sky-700 border border-sky-200 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-500/30"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-900/70 border border-transparent"
+                    ? "bg-slate-100 text-slate-900 dark:bg-zinc-800/90 dark:text-zinc-50"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-900"
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -272,141 +278,129 @@ export default function DashboardPage() {
           })}
         </div>
 
-        <div className="p-4 m-3 rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-800 dark:bg-slate-900/60 space-y-2.5 text-[11px] font-mono">
-          <div className="flex items-center gap-1.5 text-slate-800 dark:text-slate-300 font-semibold">
-            <Cpu className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
-            Engine Specs
+        <div className="px-4 py-3 mx-3 rounded-lg border border-slate-200 bg-slate-50/80 dark:border-zinc-800 dark:bg-zinc-900/60 space-y-1.5 text-[11px]">
+          <div className="font-medium text-slate-700 dark:text-zinc-300">Model Runtime</div>
+          <div className="flex justify-between text-slate-500 dark:text-zinc-400 font-mono">
+            <span>Classifier</span>
+            <span className="text-slate-900 dark:text-zinc-200">LightGBM</span>
           </div>
-          <div className="space-y-1 text-slate-500 dark:text-slate-400">
-            <div className="flex justify-between">
-              <span>Model</span>
-              <span className="text-slate-900 dark:text-slate-200 font-semibold">LightGBM</span>
-            </div>
-            <div className="flex justify-between">
-              <span>ROC-AUC</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-semibold">0.9825</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Gatekeeper</span>
-              <span className="text-amber-600 dark:text-amber-300 font-semibold">&gt;= 75</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Vector DB</span>
-              <span className="text-slate-900 dark:text-slate-200">
-                {health?.indexed_policy_chunks ?? 13} chunks
-              </span>
-            </div>
+          <div className="flex justify-between text-slate-500 dark:text-zinc-400 font-mono">
+            <span>ROC-AUC</span>
+            <span className="text-emerald-600 dark:text-emerald-400">0.9825</span>
+          </div>
+          <div className="flex justify-between text-slate-500 dark:text-zinc-400 font-mono">
+            <span>Gatekeeper</span>
+            <span className="text-slate-900 dark:text-zinc-200">&gt;= 75</span>
           </div>
         </div>
       </aside>
 
-      {/* Main Content Shell */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
-        {/* Top Command Header */}
-        <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/85 dark:border-slate-800/80 dark:bg-[#060911]/85 backdrop-blur-xl">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-14 py-2 flex flex-wrap items-center justify-between gap-3">
+      {/* Workspace Shell */}
+      <div className="flex-1 lg:pl-60 flex flex-col min-w-0">
+        <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/85 dark:border-zinc-800 dark:bg-zinc-950/85 backdrop-blur-md">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 lg:hidden">
-              <div className="h-8 w-8 rounded-lg bg-sky-50 border border-sky-200 dark:bg-cyan-500/15 dark:border-cyan-500/35 flex items-center justify-center">
-                <Shield className="w-4 h-4 text-sky-600 dark:text-cyan-400" />
+              <div className="h-7 w-7 rounded-lg bg-slate-900 dark:bg-zinc-100 flex items-center justify-center">
+                <Shield className="w-3.5 h-3.5 text-white dark:text-zinc-950" />
               </div>
-              <span className="text-sm font-bold text-slate-900 dark:text-slate-50 whitespace-nowrap">
+              <span className="text-sm font-semibold text-slate-900 dark:text-zinc-50 whitespace-nowrap">
                 PulseGuard AI
               </span>
             </div>
 
-            <div className="hidden lg:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-              <span className="font-mono text-slate-700 dark:text-slate-300">
+            <div className="hidden lg:flex items-center gap-2 text-xs">
+              <span className="font-medium text-slate-900 dark:text-zinc-100">
                 {activeTab === "command"
-                  ? "Real-Time Risk Scoring & Copilot Feed"
+                  ? "Risk Operations Overview"
                   : activeTab === "policies"
                   ? "Policy Knowledge Base"
                   : "System Architecture"}
               </span>
+              <span className="text-slate-300 dark:text-zinc-700">/</span>
+              <span className="text-slate-500 dark:text-zinc-400">
+                Real-Time Scoring &amp; Autonomous Decisioning
+              </span>
             </div>
 
-            <div className="flex lg:hidden items-center gap-1 rounded-xl border border-slate-200 bg-slate-100/80 dark:border-slate-800 dark:bg-slate-900/90 p-1 text-xs">
+            <div className="flex lg:hidden items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 dark:border-zinc-800 dark:bg-zinc-900 p-0.5 text-xs">
               {navItems.map((item) => {
-                const Icon = item.icon;
                 const active = activeTab === item.id;
                 return (
                   <button
                     key={item.id}
                     onClick={() => setActiveTab(item.id)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-medium whitespace-nowrap transition ${
+                    className={`px-2.5 py-1 rounded-md font-medium whitespace-nowrap transition ${
                       active
-                        ? "bg-white text-sky-700 border border-slate-200 shadow-sm dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-500/30"
-                        : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+                        ? "bg-white text-slate-900 shadow-sm dark:bg-zinc-800 dark:text-zinc-100"
+                        : "text-slate-600 dark:text-zinc-400"
                     }`}
                   >
-                    <Icon className="w-3.5 h-3.5" />
                     {item.label}
                   </button>
                 );
               })}
             </div>
 
-            <div className="flex items-center gap-2 text-xs font-mono shrink-0">
-              {/* Light / Black (Inverted) Theme Switcher */}
+            <div className="flex items-center gap-2 text-xs shrink-0">
+              {/* Light / Black Theme Switcher */}
               <div
                 role="group"
                 aria-label="Theme mode"
-                className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-900 p-0.5"
+                className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 dark:border-zinc-800 dark:bg-zinc-900 p-0.5"
               >
                 <button
                   onClick={() => toggleTheme(false)}
                   title="Light mode"
-                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] transition ${
+                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium transition ${
                     !isDark
-                      ? "bg-white text-slate-900 shadow-sm font-semibold"
-                      : "text-slate-400 hover:text-slate-200"
+                      ? "bg-white text-slate-900 shadow-sm"
+                      : "text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
-                  <Sun className="w-3 h-3 text-amber-500" />
+                  <Sun className="w-3 h-3" />
                   <span className="hidden sm:inline">Light</span>
                 </button>
                 <button
                   onClick={() => toggleTheme(true)}
                   title="Black inverted mode"
-                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] transition ${
+                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium transition ${
                     isDark
-                      ? "bg-slate-800 text-slate-100 shadow-sm font-semibold"
+                      ? "bg-zinc-800 text-zinc-100 shadow-sm"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
-                  <Moon className="w-3 h-3 text-sky-500 dark:text-cyan-400" />
+                  <Moon className="w-3 h-3" />
                   <span className="hidden sm:inline">Black</span>
                 </button>
               </div>
 
               <button
                 onClick={() => setAutoStream((v) => !v)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border whitespace-nowrap transition ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border font-medium whitespace-nowrap transition ${
                   autoStream
-                    ? "border-sky-300 bg-sky-50 text-sky-700 dark:border-cyan-500/40 dark:bg-cyan-500/15 dark:text-cyan-300"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                    ? "border-indigo-300 bg-indigo-50 text-indigo-700 dark:border-indigo-500/40 dark:bg-indigo-500/15 dark:text-indigo-300"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
                 }`}
               >
-                <Radio
-                  className={`w-3.5 h-3.5 ${
-                    autoStream ? "animate-pulse text-sky-600 dark:text-cyan-400" : ""
-                  }`}
-                />
-                <span>{autoStream ? "Live Stream: ON" : "Live Stream: OFF"}</span>
+                <Radio className={`w-3.5 h-3.5 ${autoStream ? "animate-pulse" : ""}`} />
+                <span className="hidden sm:inline">
+                  {autoStream ? "Streaming" : "Stream"}
+                </span>
               </button>
 
               <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border whitespace-nowrap ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border font-mono text-[11px] whitespace-nowrap ${
                   health
-                    ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+                    ? "border-slate-200 bg-white text-slate-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
                     : "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
                 }`}
               >
                 <span
-                  className={`h-2 w-2 rounded-full ${
-                    health ? "bg-emerald-500 dark:bg-emerald-400 animate-pulse" : "bg-rose-500"
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    health ? "bg-emerald-500" : "bg-rose-500"
                   }`}
                 />
-                {health ? `Online · ${health.feature_store_backend}` : "Offline"}
+                {health ? "Operational" : "Offline"}
               </span>
             </div>
           </div>
@@ -414,7 +408,7 @@ export default function DashboardPage() {
 
         <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
           {errorMsg && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/40 dark:bg-rose-950/30 dark:text-rose-200 px-4 py-3 text-xs">
+            <div className="rounded-lg border border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/40 dark:bg-rose-950/30 dark:text-rose-200 px-4 py-3 text-xs">
               {errorMsg}
             </div>
           )}
@@ -424,6 +418,10 @@ export default function DashboardPage() {
 
           {activeTab === "command" && (
             <>
+              {/* 1. Executive KPI Summary Strip */}
+              <TelemetryKpiStrip telemetry={telemetry} />
+
+              {/* 2. Risk Evaluation Sandbox */}
               <EventSimulator
                 onFireEvent={handleFireEvent}
                 onBurstVelocity={handleBurstVelocity}
@@ -432,23 +430,21 @@ export default function DashboardPage() {
                 activeScenario={activeScenario}
               />
 
-              <section className="space-y-4">
+              {/* 3. Decision Breakdown */}
+              <section className="space-y-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-sky-600 dark:text-cyan-400" />
-                    <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                      Real-Time Decision Intelligence
-                    </h2>
-                  </div>
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                    Event Inspection
+                  </h2>
                   {selected && (
-                    <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono text-slate-500 dark:text-slate-400">
-                      <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300">
-                        {selected.event_id}
-                      </span>
-                      <span>user={selected.user_id}</span>
-                      <span className="inline-flex items-center gap-1 text-sky-700 dark:text-cyan-300 font-semibold">
+                    <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-slate-500 dark:text-zinc-400">
+                      <span>{selected.event_id}</span>
+                      <span>·</span>
+                      <span>{selected.user_id}</span>
+                      <span>·</span>
+                      <span className="inline-flex items-center gap-1 text-slate-900 dark:text-zinc-200 font-medium">
                         <Clock className="w-3.5 h-3.5" />
-                        Total: {selected.latency_ms.total_ms.toFixed(2)} ms
+                        {selected.latency_ms.total_ms.toFixed(2)} ms total
                       </span>
                     </div>
                   )}
@@ -486,33 +482,26 @@ export default function DashboardPage() {
                     </div>
                   </div>
                 ) : (
-                  <div className="soc-card border-dashed p-12 text-center text-sm text-slate-500 dark:text-slate-400">
-                    Trigger a scenario above or enable{" "}
-                    <strong className="text-sky-700 dark:text-cyan-300">Live Stream</strong> to
-                    inspect LightGBM risk scoring, SHAP attributions, and RAG Copilot decisions.
+                  <div className="soc-card border-dashed p-12 text-center text-sm text-slate-500 dark:text-zinc-400">
+                    Select a scenario above to inspect real-time scoring, SHAP attribution, and
+                    policy recommendations.
                   </div>
                 )}
               </section>
 
-              <section className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <Activity className="w-4 h-4 text-sky-600 dark:text-cyan-400" />
-                  <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                    System Telemetry &amp; Cost-Aware Routing
-                  </h2>
-                </div>
-                <TelemetryPanel telemetry={telemetry} history={decisions} isDark={isDark} />
-              </section>
+              {/* 4. Live Telemetry Trend */}
+              <TelemetryPanel telemetry={telemetry} history={decisions} isDark={isDark} />
 
+              {/* 5. Decision Audit Ledger */}
               {decisions.length > 0 && (
                 <section className="soc-card overflow-hidden">
-                  <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="px-5 py-3.5 border-b border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                      <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                        Decision Audit Stream
+                      <h3 className="text-xs font-semibold text-slate-900 dark:text-zinc-100">
+                        Audit Ledger
                       </h3>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        Click any row to inspect its full SHAP drivers and Copilot action plan
+                      <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                        Select any transaction to inspect attribution and policy citations
                       </p>
                     </div>
 
@@ -523,25 +512,25 @@ export default function DashboardPage() {
                           type="text"
                           value={auditSearch}
                           onChange={(e) => setAuditSearch(e.target.value)}
-                          placeholder="Filter user / event..."
-                          className="pl-8 pr-3 py-1 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500"
+                          placeholder="Search user or event..."
+                          className="pl-8 pr-3 py-1 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-slate-400"
                         />
                       </div>
-                      <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-950/70 p-0.5 text-[11px]">
+                      <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 dark:border-zinc-800 dark:bg-zinc-950 p-0.5 text-[11px]">
                         {(
                           [
                             ["all", "All"],
-                            ["high", "High >=75"],
-                            ["low", "Fast <75"],
+                            ["high", "Escalated (>=75)"],
+                            ["low", "Fast Path (<75)"],
                           ] as const
                         ).map(([key, label]) => (
                           <button
                             key={key}
                             onClick={() => setAuditFilter(key)}
-                            className={`px-2.5 py-1 rounded-md transition ${
+                            className={`px-2.5 py-1 rounded-md font-medium transition ${
                               auditFilter === key
-                                ? "bg-white text-sky-700 shadow-sm dark:bg-slate-800 dark:text-cyan-300"
-                                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+                                ? "bg-white text-slate-900 shadow-sm dark:bg-zinc-800 dark:text-zinc-100"
+                                : "text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-200"
                             }`}
                           >
                             {label}
@@ -553,17 +542,17 @@ export default function DashboardPage() {
 
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-slate-50 text-slate-500 dark:bg-slate-950/70 dark:text-slate-400 uppercase text-[10px] tracking-wider">
+                      <thead className="bg-slate-50/80 text-slate-500 dark:bg-zinc-950/60 dark:text-zinc-400 text-[11px] font-medium border-b border-slate-100 dark:border-zinc-800">
                         <tr>
                           <th className="px-5 py-2.5">Scenario / Event</th>
-                          <th className="px-4 py-2.5">User</th>
+                          <th className="px-4 py-2.5">User ID</th>
                           <th className="px-4 py-2.5">Risk Score</th>
                           <th className="px-4 py-2.5">Decision</th>
-                          <th className="px-4 py-2.5">ML+SHAP</th>
-                          <th className="px-4 py-2.5">Gatekeeper</th>
+                          <th className="px-4 py-2.5">Latency</th>
+                          <th className="px-4 py-2.5">Copilot</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800/70">
+                      <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/80">
                         {filteredDecisions.map((item) => {
                           const isActive = selected?.event_id === item.event_id;
                           const barColor =
@@ -578,35 +567,35 @@ export default function DashboardPage() {
                               onClick={() => setSelected(item)}
                               className={`cursor-pointer transition ${
                                 isActive
-                                  ? "bg-sky-50/90 dark:bg-cyan-500/10"
-                                  : "hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                                  ? "bg-slate-100/80 dark:bg-zinc-800/60"
+                                  : "hover:bg-slate-50/80 dark:hover:bg-zinc-800/30"
                               }`}
                             >
-                              <td className="px-5 py-2.5 font-mono text-slate-900 dark:text-slate-200">
-                                <div className="font-medium">
+                              <td className="px-5 py-2.5">
+                                <div className="font-medium text-slate-900 dark:text-zinc-100">
                                   {item.scenario_label || item.event_id}
                                 </div>
-                                <div className="text-[10px] text-slate-400 dark:text-slate-500">
+                                <div className="text-[10px] font-mono text-slate-400 dark:text-zinc-500">
                                   {item.event_id}
                                 </div>
                               </td>
-                              <td className="px-4 py-2.5 font-mono text-slate-600 dark:text-slate-300">
+                              <td className="px-4 py-2.5 font-mono text-slate-600 dark:text-zinc-300">
                                 {item.user_id}
                               </td>
-                              <td className="px-4 py-2.5 font-mono font-bold tabular-nums">
+                              <td className="px-4 py-2.5 font-mono font-semibold tabular-nums">
                                 <div className="flex items-center gap-2">
                                   <span
                                     className={
                                       item.risk_score >= 75
                                         ? "text-rose-600 dark:text-rose-400"
                                         : item.risk_score >= 50
-                                        ? "text-amber-600 dark:text-amber-300"
+                                        ? "text-amber-600 dark:text-amber-400"
                                         : "text-emerald-600 dark:text-emerald-400"
                                     }
                                   >
                                     {item.risk_score}
                                   </span>
-                                  <div className="w-14 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                                  <div className="w-12 h-1.5 rounded-full bg-slate-200 dark:bg-zinc-800 overflow-hidden">
                                     <div
                                       className={`h-full rounded-full ${barColor}`}
                                       style={{ width: `${item.risk_score}%` }}
@@ -614,22 +603,18 @@ export default function DashboardPage() {
                                   </div>
                                 </div>
                               </td>
-                              <td className="px-4 py-2.5 font-mono text-slate-800 dark:text-slate-200">
-                                {item.decision}
+                              <td className="px-4 py-2.5">
+                                <span
+                                  className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-medium ${DECISION_BADGE[item.decision]}`}
+                                >
+                                  {DECISION_TEXT[item.decision]}
+                                </span>
                               </td>
-                              <td className="px-4 py-2.5 font-mono text-sky-700 dark:text-cyan-400 tabular-nums">
+                              <td className="px-4 py-2.5 font-mono text-slate-600 dark:text-zinc-300 tabular-nums">
                                 {item.latency_ms.ml_shap_ms.toFixed(2)} ms
                               </td>
-                              <td className="px-4 py-2.5 font-mono">
-                                {item.copilot_triggered ? (
-                                  <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/25 text-[11px]">
-                                    Copilot Invoked
-                                  </span>
-                                ) : (
-                                  <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/25 text-[11px]">
-                                    Bypassed
-                                  </span>
-                                )}
+                              <td className="px-4 py-2.5 text-slate-500 dark:text-zinc-400">
+                                {item.copilot_triggered ? "Policy Invoked" : "Bypassed"}
                               </td>
                             </tr>
                           );

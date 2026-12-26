@@ -15,9 +15,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PulseGuard AI — Real-Time Risk & Decision Intelligence",
+  title: "PulseGuard AI — Risk & Decision Intelligence",
   description:
-    "Enterprise SOC Command Center powered by LightGBM, SHAP TreeExplainer, Redis, ChromaDB, and Cost-Aware RAG Decision Intelligence.",
+    "Enterprise real-time risk scoring, SHAP explainability, and policy-grounded autonomous decision engine.",
 };
 
 export default function RootLayout({
@@ -27,7 +27,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
-      <body className="min-h-screen font-sans antialiased selection:bg-sky-500/20 selection:text-sky-900 dark:selection:bg-sky-500/30 dark:selection:text-sky-100">
+      <body className="min-h-screen font-sans antialiased selection:bg-indigo-500/15 selection:text-indigo-900 dark:selection:bg-indigo-500/30 dark:selection:text-indigo-100">
         {children}
       </body>
     </html>

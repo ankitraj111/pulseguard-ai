@@ -34,16 +34,15 @@ export function PolicyViewer({ chunks }: PolicyViewerProps) {
     <div className="space-y-4">
       <div className="soc-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-xl bg-sky-50 border border-sky-200 dark:bg-sky-500/15 dark:border-sky-500/30 flex items-center justify-center">
-            <BookOpen className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+          <div className="h-9 w-9 rounded-lg bg-slate-100 border border-slate-200 dark:bg-zinc-800 dark:border-zinc-700 flex items-center justify-center">
+            <BookOpen className="w-4 h-4 text-slate-700 dark:text-zinc-200" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Indexed Policy Knowledge Base
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
+              Policy Knowledge Base
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {chunks.length} live policy sections retrieved by the RAG Decision Copilot when{" "}
-              <code className="font-mono text-amber-700 dark:text-amber-300">risk_score &gt;= 75</code>
+            <p className="text-xs text-slate-500 dark:text-zinc-400">
+              {chunks.length} indexed policy sections evaluated when risk score reaches 75+
             </p>
           </div>
         </div>
@@ -55,8 +54,8 @@ export function PolicyViewer({ chunks }: PolicyViewerProps) {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search rules (e.g. R-101, MFA)..."
-              className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500"
+              placeholder="Search rules (e.g. R-101)..."
+              className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-slate-400 dark:focus:border-zinc-600"
             />
           </div>
           {sources.map((src) => (
@@ -65,8 +64,8 @@ export function PolicyViewer({ chunks }: PolicyViewerProps) {
               onClick={() => setSourceFilter(src)}
               className={`text-xs font-mono px-2.5 py-1.5 rounded-lg border transition ${
                 sourceFilter === src
-                  ? "border-sky-300 bg-sky-50 text-sky-700 dark:border-sky-500/40 dark:bg-sky-500/15 dark:text-sky-300"
-                  : "border-slate-200 bg-white text-slate-600 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400 dark:hover:text-slate-200"
+                  ? "border-slate-900 bg-slate-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950"
+                  : "border-slate-200 bg-white text-slate-600 hover:text-slate-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
               }`}
             >
               {src}
@@ -79,18 +78,18 @@ export function PolicyViewer({ chunks }: PolicyViewerProps) {
         {filtered.map((chunk) => (
           <div key={chunk.id} className="soc-card p-5 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-sky-700 dark:bg-slate-950 dark:border-slate-800 dark:text-sky-300">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-300">
                 <FileText className="w-3 h-3" />
                 {chunk.source}
               </span>
-              <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500">
+              <span className="text-[10px] font-mono text-slate-400 dark:text-zinc-500">
                 {chunk.id}
               </span>
             </div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
               {chunk.section}
             </h3>
-            <pre className="whitespace-pre-wrap font-sans text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            <pre className="whitespace-pre-wrap font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
               {chunk.content}
             </pre>
           </div>
